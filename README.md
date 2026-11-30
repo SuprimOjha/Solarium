@@ -253,6 +253,28 @@ The renderer receives the Sun's current render-space position for lighting while
 physical positions, velocities, radii, masses, epochs, and frames remain in core
 state objects.
 
+## J2 Perturbations And Telemetry Observer
+
+The N-body solver supports optional, body-specific first-order J2 zonal-harmonic
+perturbations. A configured model supplies the body's gravitational parameter,
+equatorial radius, J2 coefficient, and inertial spin-axis unit vector. The
+perturbation is evaluated in SI units and its translational reaction is applied
+to the source body. The model assumes a prescribed spin axis; it does not
+integrate rotational dynamics or higher-order gravity harmonics.
+
+The telemetry module defines immutable SI snapshot DTOs and a deterministic
+JSON writer. It validates finite state values, preserves split Julian dates,
+uses explicit frame and time-scale metadata, and emits stable body ordering.
+Telemetry export is deliberately separate from the simulation update and
+rendering loops.
+
+A static-first Next.js observer lives in `observer/`. It displays recorded
+frames, Cartesian state, conservation drift, reference-frame metadata, and
+event records. The bundled dataset is illustrative only. Production observer
+datasets must be generated from actual C++ simulation snapshots and published
+using the versioned contracts in `docs/telemetry-contract-v1.md`,
+`telemetry/schema-v1.json`, and `telemetry/manifest-v1.schema.json`.
+
 ## Quality And Performance
 
 The current default targets modest integrated or entry-level GPUs: static meshes

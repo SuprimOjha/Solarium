@@ -79,6 +79,7 @@ add_library(solarium_core
     
     # Physics
     src/physics/gravity.cpp
+    src/physics/j2_perturbation.cpp
     src/physics/verlet.cpp
     src/physics/n_body_solver.cpp
     src/physics/physics_diagnostics.cpp
@@ -196,6 +197,10 @@ enable_testing()
 add_executable(telemetry_writer_tests tests/telemetry/telemetry_writer_tests.cpp)
 target_link_libraries(telemetry_writer_tests PRIVATE solarium_core)
 add_test(NAME TelemetryWriterTests COMMAND telemetry_writer_tests)
+
+add_executable(j2_perturbation_tests tests/physics/j2_perturbation_tests.cpp)
+target_link_libraries(j2_perturbation_tests PRIVATE solarium_core)
+add_test(NAME J2PerturbationTests COMMAND j2_perturbation_tests)
 
 # ----------------------------------------
 # Gravity Tests

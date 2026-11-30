@@ -88,7 +88,11 @@ void writeElements(std::ostream& output, const OrbitalElements& elements) {
 } // namespace
 
 bool JsonWriter::isValid(const FrameSnapshot& snapshot) noexcept {
-    if (snapshot.datasetId.empty() || snapshot.frame.center.empty() ||
+    constexpr std::uint64_t MaxSafeInteger = 9'007'199'254'740'991ULL;
+    if (snapshot.sequence > MaxSafeInteger ||
+        snapshot.diagnostics.acceptedSteps > MaxSafeInteger ||
+        snapshot.diagnostics.rejectedSteps > MaxSafeInteger ||
+        snapshot.datasetId.empty() || snapshot.frame.center.empty() ||
         snapshot.frame.orientation.empty() || !finite(snapshot.epoch.fraction) ||
         snapshot.epoch.fraction < 0.0 || snapshot.epoch.fraction >= 1.0 ||
         !finite(snapshot.simulationSeconds) || snapshot.bodies.size() > 10000U ||
@@ -163,9 +167,16 @@ std::string JsonWriter::write(const FrameSnapshot& snapshot) {
     writeString(output, frameKindName(snapshot.frame.kind));
     output << "},\"bodies\":[";
 
-    for (std::size_t index = 0; index < snapshot.bodies.size(); ++index) {
+    std::vector<const BodyState*> orderedBodies;
+    orderedBodies.reserve(snapshot.bodies.size());
+    for (const BodyState& body : snapshot.bodies) orderedBodies.push_back(&body);
+    std::sort(orderedBodies.begin(), orderedBodies.end(), [](const BodyState* left, const BodyState* right) {
+        return left->id < right->id;
+    });
+
+    for (std::size_t index = 0; index < orderedBodies.size(); ++index) {
         if (index != 0U) output << ',';
-        const BodyState& body = snapshot.bodies[index];
+        const BodyState& body = *orderedBodies[index];
         output << "{\"id\":";
         writeString(output, body.id);
         output << ",\"positionM\":";

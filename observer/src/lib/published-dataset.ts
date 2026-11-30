@@ -53,7 +53,7 @@ async function fetchVerifiedChunk(chunk: TelemetryChunk, manifestUrl: string): P
   if (resolvedUrl.origin !== new URL(manifestUrl).origin) throw new Error("Telemetry chunks must use the manifest origin");
   const response = await fetch(resolvedUrl, { cache: "force-cache" });
   if (!response.ok) throw new Error(`Telemetry chunk request failed: ${response.status}`);
-  const bytes = await response.arrayBuffer();
+  const bytes = await readBoundedBytes(response, MAX_CHUNK_BYTES);
   if (bytes.byteLength !== chunk.byteSize) throw new Error("Telemetry chunk size mismatch");
   const digest = await crypto.subtle.digest("SHA-256", bytes);
   const actual = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
@@ -70,8 +70,8 @@ export async function loadPublishedDataset(manifestUrl: string): Promise<{
   if (!response.ok) throw new Error(`Telemetry manifest request failed: ${response.status}`);
   const manifestLength = Number(response.headers.get("content-length") ?? 0);
   if (manifestLength > 256 * 1024) throw new Error("Telemetry manifest exceeds size limit");
-  const manifestText = await response.text();
-  if (manifestText.length > 256 * 1024) throw new Error("Telemetry manifest exceeds size limit");
+  const manifestBytes = await readBoundedBytes(response, 256 * 1024);
+  const manifestText = new TextDecoder().decode(manifestBytes);
   const manifest = JSON.parse(manifestText) as TelemetryManifest;
   if (manifest.schemaVersion !== 1 || typeof manifest.datasetId !== "string" ||
       !Number.isSafeInteger(manifest.frameCount) || manifest.frameCount < 1 ||
@@ -101,8 +101,8 @@ export async function loadPublishedDataset(manifestUrl: string): Promise<{
     if (eventUrl.origin !== new URL(manifestUrl).origin) throw new Error("Event records must use the manifest origin");
     const eventResponse = await fetch(eventUrl, { cache: "force-cache" });
     if (!eventResponse.ok) throw new Error("Unable to load event records");
-    const eventText = await eventResponse.text();
-    if (eventText.length > 2 * 1024 * 1024) throw new Error("Event log exceeds size limit");
+    const eventBytes = await readBoundedBytes(eventResponse, 2 * 1024 * 1024);
+    const eventText = new TextDecoder().decode(eventBytes);
     events = eventText.split(/\r?\n/).filter(Boolean).map((line) => parseTelemetryEvent(JSON.parse(line)));
   }
 

@@ -212,11 +212,13 @@ export function createSolarSystemPreset():Body[] {
     const x=a*Math.cos(angle),z=a*Math.sin(angle),v=circular(a);
     return {id,mass,radius,position:[x,0,z],velocity:[-v*Math.sin(angle),0,v*Math.cos(angle)],acceleration:zero(),previousAcceleration:zero(),color};
   };
+  const earth=orbit("Earth",5.97237e24,6_371_000,AU,4.0,"#5da8ed");
+  earth.j2={mu:G*earth.mass,equatorialRadius:6_378_137,j2:1.08263e-3,spinAxis:[0,1,0]};
   return [
     {id:"Sun",mass:sunMass,radius:695_700_000,position:zero(),velocity:zero(),acceleration:zero(),previousAcceleration:zero(),color:"#f5bd63"},
     orbit("Mercury",3.3011e23,2_439_700,0.387098*AU,0.8,"#a6a19a"),
     orbit("Venus",4.8675e24,6_051_800,0.723332*AU,2.1,"#d8b17b"),
-    orbit("Earth",5.97237e24,6_371_000,AU,4.0,"#5da8ed"),
+    earth,
     orbit("Mars",6.4171e23,3_389_500,1.523679*AU,5.2,"#dc795e"),
     orbit("Jupiter",1.8982e27,69_911_000,5.2044*AU,1.6,"#c7a17c"),
   ];

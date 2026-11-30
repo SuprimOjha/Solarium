@@ -52,3 +52,5 @@ footer{border-top:1px solid var(--line);padding:22px 0 30px;display:flex;align-i
 .load-warning{margin-top:14px;padding:12px 15px;border:1px solid #795d31;border-radius:6px;background:#241d12;color:#e6c17d;font:10px 'DM Mono',monospace;line-height:1.6}
 
 .orbital-3d{height:330px;position:relative;overflow:hidden;background:#090f16;border:1px solid #202e39;border-radius:6px}.orbital-3d canvas{display:block;width:100%;height:100%}
+
+@media(max-width:560px){.orbital-3d{height:280px}}

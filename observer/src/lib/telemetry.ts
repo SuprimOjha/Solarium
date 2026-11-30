@@ -119,3 +119,27 @@ export function metresPerSecondToKmPerSecond(speed: number): number {
 export function formatEpoch(epoch: TelemetryEpoch): string {
   return `JD ${epoch.day} + ${epoch.fraction.toFixed(8)} (${epoch.scale})`;
 }
+
+export function parseTelemetryEvent(value: unknown): TelemetryEvent {
+  if (!value || typeof value !== "object") throw new Error("Event record must be an object");
+  const event = value as Record<string, unknown>;
+  if (typeof event.id !== "string" || !event.id ||
+      !["conjunction", "close-approach", "eclipse", "periapsis", "apoapsis"].includes(String(event.type)) ||
+      !["detected", "candidate", "uncertain"].includes(String(event.status)) ||
+      typeof event.method !== "string" ||
+      !Array.isArray(event.bodies) || event.bodies.length < 1 || event.bodies.length > 8 ||
+      !event.bodies.every((body) => typeof body === "string" && body.length > 0)) {
+    throw new Error("Invalid orbital event record");
+  }
+  const epoch = event.epoch as Record<string, unknown> | undefined;
+  if (!epoch || !Number.isSafeInteger(epoch.day) || !finite(epoch.fraction) ||
+      epoch.fraction < 0 || epoch.fraction >= 1 ||
+      !["UTC", "TAI", "TT", "TDB"].includes(String(epoch.scale))) {
+    throw new Error("Invalid event epoch");
+  }
+  if (event.separationM !== undefined && event.separationM !== null &&
+      (!finite(event.separationM) || event.separationM < 0)) {
+    throw new Error("Invalid event separation");
+  }
+  return value as TelemetryEvent;
+}

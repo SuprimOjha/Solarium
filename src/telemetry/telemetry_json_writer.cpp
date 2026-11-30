@@ -30,13 +30,16 @@ namespace {
 
 void writeString(std::ostream& output, std::string_view value) {
     output << '"';
-    for (const char rawCharacter : value) {\n        const auto character = static_cast<unsigned char>(rawCharacter);
+    for (const char rawCharacter : value) {
+        const auto character = static_cast<unsigned char>(rawCharacter);
         switch (character) {
         case '"': output << "\\\""; break;
         case '\\': output << "\\\\"; break;
         case '\b': output << "\\b"; break;
         case '\f': output << "\\f"; break;
-        case '\n': output << "\\n"; break;
+        case '
+': output << "\
+"; break;
         case '\r': output << "\\r"; break;
         case '\t': output << "\\t"; break;
         default:
@@ -105,6 +108,20 @@ bool JsonWriter::isValid(const FrameSnapshot& snapshot) noexcept {
         if ((body.massKg && (!finite(*body.massKg) || *body.massKg < 0.0)) ||
             (body.radiusM && (!finite(*body.radiusM) || *body.radiusM < 0.0))) {
             return false;
+        }
+        if (body.orbitalElements) {
+            const OrbitalElements& elements = *body.orbitalElements;
+            const auto validOptional = [](const std::optional<double>& value) {
+                return !value.has_value() || finite(*value);
+            };
+            if (!validOptional(elements.semiMajorAxisM) ||
+                !validOptional(elements.eccentricity) ||
+                !validOptional(elements.inclinationRad) ||
+                !validOptional(elements.longitudeAscendingNodeRad) ||
+                !validOptional(elements.argumentPeriapsisRad) ||
+                !validOptional(elements.trueAnomalyRad)) {
+                return false;
+            }
         }
     }
 

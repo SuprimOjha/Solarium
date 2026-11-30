@@ -59,6 +59,9 @@ add_library(solarium_core
     # Math
     src/math/vec3.cpp
 
+    # Telemetry export
+    src/telemetry/telemetry_json_writer.cpp
+
     # Celestial
     src/celestial/celestial_body.cpp
     src/celestial/body_registry.cpp
@@ -189,6 +192,10 @@ target_link_libraries(
 # ----------------------------------------
 
 enable_testing()
+
+add_executable(telemetry_writer_tests tests/telemetry/telemetry_writer_tests.cpp)
+target_link_libraries(telemetry_writer_tests PRIVATE solarium_core)
+add_test(NAME TelemetryWriterTests COMMAND telemetry_writer_tests)
 
 # ----------------------------------------
 # Gravity Tests

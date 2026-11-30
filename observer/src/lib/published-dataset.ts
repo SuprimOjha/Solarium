@@ -1,0 +1,76 @@
+import { parseTelemetryFrame, type TelemetryEvent, type TelemetryFrame } from "./telemetry";
+
+interface TelemetryChunk {
+  url: string;
+  byteSize: number;
+  sha256: string;
+}
+
+interface TelemetryManifest {
+  schemaVersion: 1;
+  datasetId: string;
+  frameCount: number;
+  chunks: TelemetryChunk[];
+  eventsUrl?: string;
+}
+
+const MAX_CHUNKS = 8;
+const MAX_CHUNK_BYTES = 8 * 1024 * 1024;
+const MAX_TOTAL_BYTES = 32 * 1024 * 1024;
+
+async function fetchVerifiedChunk(chunk: TelemetryChunk): Promise<string> {
+  if (!chunk.url || !Number.isSafeInteger(chunk.byteSize) ||
+      chunk.byteSize < 1 || chunk.byteSize > MAX_CHUNK_BYTES ||
+      !/^[a-f0-9]{64}$/i.test(chunk.sha256)) {
+    throw new Error("Telemetry chunk metadata is invalid");
+  }
+  const response = await fetch(chunk.url, { cache: "force-cache" });
+  if (!response.ok) throw new Error(`Telemetry chunk request failed: ${response.status}`);
+  const bytes = await response.arrayBuffer();
+  if (bytes.byteLength !== chunk.byteSize) throw new Error("Telemetry chunk size mismatch");
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  const actual = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  if (actual.toLowerCase() !== chunk.sha256.toLowerCase()) throw new Error("Telemetry chunk checksum mismatch");
+  return new TextDecoder().decode(bytes);
+}
+
+export async function loadPublishedDataset(manifestUrl: string): Promise<{
+  frames: TelemetryFrame[];
+  events: TelemetryEvent[];
+  datasetId: string;
+}> {
+  const response = await fetch(manifestUrl, { cache: "no-cache" });
+  if (!response.ok) throw new Error(`Telemetry manifest request failed: ${response.status}`);
+  const manifest = await response.json() as TelemetryManifest;
+  if (manifest.schemaVersion !== 1 || typeof manifest.datasetId !== "string" ||
+      !Number.isSafeInteger(manifest.frameCount) || manifest.frameCount < 1 ||
+      !Array.isArray(manifest.chunks) || manifest.chunks.length < 1 ||
+      manifest.chunks.length > MAX_CHUNKS) {
+    throw new Error("Unsupported or invalid telemetry manifest");
+  }
+  const totalBytes = manifest.chunks.reduce((sum, chunk) => sum + chunk.byteSize, 0);
+  if (!Number.isSafeInteger(totalBytes) || totalBytes > MAX_TOTAL_BYTES) {
+    throw new Error("Published dataset exceeds the browser loading budget");
+  }
+
+  const chunks = await Promise.all(manifest.chunks.map(fetchVerifiedChunk));
+  const frames = chunks.flatMap((chunk) => chunk.split(/\r?\n/).filter(Boolean).map((line) => {
+    const parsed: unknown = JSON.parse(line);
+    const frame = parseTelemetryFrame(parsed);
+    if (frame.datasetId !== manifest.datasetId) throw new Error("Frame dataset identity mismatch");
+    return frame;
+  })).sort((left, right) => left.sequence - right.sequence);
+
+  if (frames.length !== manifest.frameCount) throw new Error("Published frame count mismatch");
+
+  let events: TelemetryEvent[] = [];
+  if (manifest.eventsUrl) {
+    const eventResponse = await fetch(manifest.eventsUrl, { cache: "force-cache" });
+    if (!eventResponse.ok) throw new Error("Unable to load event records");
+    const eventText = await eventResponse.text();
+    if (eventText.length > 2 * 1024 * 1024) throw new Error("Event log exceeds size limit");
+    events = eventText.split(/\r?\n/).filter(Boolean).map((line) => JSON.parse(line) as TelemetryEvent);
+  }
+
+  return { frames, events, datasetId: manifest.datasetId };
+}

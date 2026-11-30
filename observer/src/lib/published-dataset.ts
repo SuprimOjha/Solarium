@@ -1,4 +1,4 @@
-import { parseTelemetryFrame, type TelemetryEvent, type TelemetryFrame } from "./telemetry";
+import { parseTelemetryEvent, parseTelemetryFrame, type TelemetryEvent, type TelemetryFrame } from "./telemetry";
 
 interface TelemetryChunk {
   url: string;
@@ -18,13 +18,13 @@ const MAX_CHUNKS = 8;
 const MAX_CHUNK_BYTES = 8 * 1024 * 1024;
 const MAX_TOTAL_BYTES = 32 * 1024 * 1024;
 
-async function fetchVerifiedChunk(chunk: TelemetryChunk): Promise<string> {
+async function fetchVerifiedChunk(chunk: TelemetryChunk, manifestUrl: string): Promise<string> {
   if (!chunk.url || !Number.isSafeInteger(chunk.byteSize) ||
       chunk.byteSize < 1 || chunk.byteSize > MAX_CHUNK_BYTES ||
       !/^[a-f0-9]{64}$/i.test(chunk.sha256)) {
     throw new Error("Telemetry chunk metadata is invalid");
   }
-  const response = await fetch(chunk.url, { cache: "force-cache" });
+  const resolvedUrl = new URL(chunk.url, manifestUrl);\n  if (resolvedUrl.origin !== new URL(manifestUrl).origin) throw new Error("Telemetry chunks must use the manifest origin");\n  const response = await fetch(resolvedUrl, { cache: "force-cache" });
   if (!response.ok) throw new Error(`Telemetry chunk request failed: ${response.status}`);
   const bytes = await response.arrayBuffer();
   if (bytes.byteLength !== chunk.byteSize) throw new Error("Telemetry chunk size mismatch");
@@ -53,7 +53,7 @@ export async function loadPublishedDataset(manifestUrl: string): Promise<{
     throw new Error("Published dataset exceeds the browser loading budget");
   }
 
-  const chunks = await Promise.all(manifest.chunks.map(fetchVerifiedChunk));
+  const chunks = await Promise.all(manifest.chunks.map((chunk) => fetchVerifiedChunk(chunk, manifestUrl)));
   const frames = chunks.flatMap((chunk) => chunk.split(/\r?\n/).filter(Boolean).map((line) => {
     const parsed: unknown = JSON.parse(line);
     const frame = parseTelemetryFrame(parsed);
@@ -65,11 +65,11 @@ export async function loadPublishedDataset(manifestUrl: string): Promise<{
 
   let events: TelemetryEvent[] = [];
   if (manifest.eventsUrl) {
-    const eventResponse = await fetch(manifest.eventsUrl, { cache: "force-cache" });
+    const eventUrl = new URL(manifest.eventsUrl, manifestUrl);\n    if (eventUrl.origin !== new URL(manifestUrl).origin) throw new Error("Event records must use the manifest origin");\n    const eventResponse = await fetch(eventUrl, { cache: "force-cache" });
     if (!eventResponse.ok) throw new Error("Unable to load event records");
     const eventText = await eventResponse.text();
     if (eventText.length > 2 * 1024 * 1024) throw new Error("Event log exceeds size limit");
-    events = eventText.split(/\r?\n/).filter(Boolean).map((line) => JSON.parse(line) as TelemetryEvent);
+    events = eventText.split(/\r?\n/).filter(Boolean).map((line) => parseTelemetryEvent(JSON.parse(line)));
   }
 
   return { frames, events, datasetId: manifest.datasetId };

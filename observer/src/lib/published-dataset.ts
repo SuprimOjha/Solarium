@@ -19,6 +19,30 @@ const MAX_CHUNKS = 8;
 const MAX_CHUNK_BYTES = 8 * 1024 * 1024;
 const MAX_TOTAL_BYTES = 32 * 1024 * 1024;
 
+async function readBoundedBytes(response: Response, maximumBytes: number): Promise<Uint8Array> {
+  if (!response.body) throw new Error("Telemetry response has no readable body");
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+  while (true) {
+    const result = await reader.read();
+    if (result.done) break;
+    totalBytes += result.value.byteLength;
+    if (totalBytes > maximumBytes) {
+      await reader.cancel();
+      throw new Error("Telemetry response exceeds its size limit");
+    }
+    chunks.push(result.value);
+  }
+  const output = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    output.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return output;
+}
+
 async function fetchVerifiedChunk(chunk: TelemetryChunk, manifestUrl: string): Promise<string> {
   if (!chunk.url || !Number.isSafeInteger(chunk.byteSize) ||
       chunk.byteSize < 1 || chunk.byteSize > MAX_CHUNK_BYTES ||

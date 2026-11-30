@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Activity, ArrowDownRight, ArrowUpRight, CalendarClock, ChevronLeft, ChevronRight, CircleDot, Database, Gauge, Orbit, Pause, Play, RadioTower, ShieldCheck, Telescope } from "lucide-react";
 import {
   CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
@@ -21,6 +21,12 @@ export default function ObserverPage() {
   const [playing, setPlaying] = useState(false);
   const frame = demoFrames[index];
   const selected = frame.bodies.find((body) => body.id === "earth") ?? frame.bodies[0];
+  useEffect(() => {
+    if (!playing) return;
+    const timer = window.setInterval(() => setIndex((current) => current >= demoFrames.length - 1 ? 0 : current + 1), 500);
+    return () => window.clearInterval(timer);
+  }, [playing]);
+
   const chartData = useMemo(() => demoFrames.map((item) => ({
     frame: item.sequence,
     energy: (item.diagnostics.relativeEnergyDrift ?? 0) * 1e6,
@@ -61,7 +67,7 @@ export default function ObserverPage() {
       <section className="workspace">
         <div className="section-heading"><div><div className="eyebrow">01 / SPACETIME</div><h2>Simulation timeline</h2></div><span className="muted-label">FRAME {String(index + 1).padStart(3, "0")} / {demoFrames.length}</span></div>
         <div className="timeline-card">
-          <div className="timeline-top"><div><span className="small-label">RECORDED EPOCH</span><strong>{formatEpoch(frame.epoch)}</strong></div><span className="dataset-tag"><CircleDot size={12} /> SNAPSHOT VERIFIED</span></div>
+          <div className="timeline-top"><div><span className="small-label">RECORDED EPOCH</span><strong>{formatEpoch(frame.epoch)}</strong></div><span className="dataset-tag"><CircleDot size={12} /> SNAPSHOT FIXTURE</span></div>
           <input aria-label="Recorded simulation frame" className="timeline-range" type="range" min={0} max={demoFrames.length - 1} value={index} onChange={(event) => changeFrame(Number(event.target.value))} />
           <div className="timeline-controls">
             <span className="timeline-bound">START · 000</span>

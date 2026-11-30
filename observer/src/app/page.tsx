@@ -138,7 +138,7 @@ export default function ObserverPage() {
         {events.map((event) => <div className="event-row" key={event.id}><div className="event-icon"><Activity size={16} /></div><div className="event-main"><strong>{event.type.replace("-", " ").toUpperCase()}</strong><span>{event.bodies.join(" / ").toUpperCase()} · {event.method}</span></div><div className="event-epoch">{formatEpoch(event.epoch)}</div><span className={`event-status ${event.status}`}>{event.status}</span></div>)}
       </section>
 
-      <footer><div className="footer-brand">SOLARIUM <span>OBSERVER</span></div><p>Telemetry demonstration only · The bundled dataset is illustrative, not a validated JPL ephemeris or a production simulation run.</p><div className="footer-right"><ArrowUpRight size={13} /> C++20 ENGINE · READ ONLY</div></footer>
+      <footer><div className="footer-brand">SOLARIUM <span>OBSERVER</span></div><p>{datasetId === "SOLARIUM DEMO" ? "Bundled illustrative fixture only · Not a validated JPL ephemeris or production simulation run." : "Published telemetry · Consult dataset provenance and validation metadata before scientific use."}</p><div className="footer-right"><ArrowUpRight size={13} /> C++20 ENGINE · READ ONLY</div></footer>
     </main>
   );
 }

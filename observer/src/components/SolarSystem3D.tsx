@@ -69,6 +69,9 @@ export default function SolarSystem3D({ bodies }: { bodies: TelemetryBody[] }) {
 
     const bodyMeshes = new Map<string, THREE.Mesh>();
     const orbitLines: THREE.LineLoop[] = [];
+    const sunBody = bodies.find((body) => body.id.toLowerCase() === "sun");
+    const originX = sunBody?.positionM[0] ?? 0;
+    const originY = sunBody?.positionM[1] ?? 0;
     for (const body of bodies) {
       const geometry = new THREE.SphereGeometry(visualRadius(body), 28, 20);
       const material = new THREE.MeshStandardMaterial({
@@ -84,7 +87,7 @@ export default function SolarSystem3D({ bodies }: { bodies: TelemetryBody[] }) {
       bodyMeshes.set(body.id, mesh);
 
       if (body.id.toLowerCase() !== "sun") {
-        const distanceAu = Math.hypot(body.positionM[0], body.positionM[1]) / AU_METRES;
+        const distanceAu = Math.hypot(body.positionM[0] - originX, body.positionM[1] - originY) / AU_METRES;
         if (distanceAu > 0) {
           const points: THREE.Vector3[] = [];
           for (let point = 0; point < 180; point += 1) {

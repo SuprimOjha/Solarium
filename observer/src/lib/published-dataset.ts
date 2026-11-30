@@ -10,7 +10,10 @@ interface TelemetryManifest {
   schemaVersion: 1;
   datasetId: string;
   frameCount: number;
+  bodyCount: number;
   chunkCount: number;
+  timeScale: "UTC" | "TAI" | "TT" | "TDB";
+  frame: { center: string; orientation: string; kind: "inertial" | "body-fixed" };
   chunks: TelemetryChunk[];
   eventsUrl?: string;
 }
@@ -75,6 +78,12 @@ export async function loadPublishedDataset(manifestUrl: string): Promise<{
   const manifest = JSON.parse(manifestText) as TelemetryManifest;
   if (manifest.schemaVersion !== 1 || typeof manifest.datasetId !== "string" ||
       !Number.isSafeInteger(manifest.frameCount) || manifest.frameCount < 1 ||
+      !Number.isSafeInteger(manifest.bodyCount) || manifest.bodyCount < 1 || manifest.bodyCount > 10000 ||
+      !Number.isSafeInteger(manifest.chunkCount) ||
+      !["UTC", "TAI", "TT", "TDB"].includes(manifest.timeScale) ||
+      !manifest.frame || typeof manifest.frame.center !== "string" ||
+      typeof manifest.frame.orientation !== "string" ||
+      !["inertial", "body-fixed"].includes(manifest.frame.kind) ||
       !Array.isArray(manifest.chunks) || manifest.chunks.length < 1 ||
       manifest.chunkCount !== manifest.chunks.length ||
       manifest.chunks.length > MAX_CHUNKS) {
@@ -90,6 +99,13 @@ export async function loadPublishedDataset(manifestUrl: string): Promise<{
     const parsed: unknown = JSON.parse(line);
     const frame = parseTelemetryFrame(parsed);
     if (frame.datasetId !== manifest.datasetId) throw new Error("Frame dataset identity mismatch");
+    if (frame.bodies.length !== manifest.bodyCount ||
+        frame.epoch.scale !== manifest.timeScale ||
+        frame.frame.center !== manifest.frame.center ||
+        frame.frame.orientation !== manifest.frame.orientation ||
+        frame.frame.kind !== manifest.frame.kind) {
+      throw new Error("Frame metadata does not match the dataset manifest");
+    }
     return frame;
   })).sort((left, right) => left.sequence - right.sequence);
 

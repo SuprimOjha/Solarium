@@ -110,7 +110,8 @@ export function parseTelemetryFrame(value: unknown): TelemetryFrame {
       !(diagnostics.relativeEnergyDrift === null || finite(diagnostics.relativeEnergyDrift)) ||
       !(diagnostics.relativeAngularMomentumDrift === null || finite(diagnostics.relativeAngularMomentumDrift)) ||
       typeof diagnostics.integrator !== "string" ||
-      !Number.isSafeInteger(diagnostics.acceptedSteps) || (diagnostics.acceptedSteps as number) < 0 ||\n      !Number.isSafeInteger(diagnostics.rejectedSteps) || (diagnostics.rejectedSteps as number) < 0) {
+      !Number.isSafeInteger(diagnostics.acceptedSteps) || (diagnostics.acceptedSteps as number) < 0 ||
+      !Number.isSafeInteger(diagnostics.rejectedSteps) || (diagnostics.rejectedSteps as number) < 0) {
     throw new Error("Invalid numerical diagnostics");
   }
 

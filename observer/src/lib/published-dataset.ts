@@ -46,7 +46,8 @@ export async function loadPublishedDataset(manifestUrl: string): Promise<{
   const manifest = await response.json() as TelemetryManifest;
   if (manifest.schemaVersion !== 1 || typeof manifest.datasetId !== "string" ||
       !Number.isSafeInteger(manifest.frameCount) || manifest.frameCount < 1 ||
-      !Array.isArray(manifest.chunks) || manifest.chunks.length < 1 ||\n      manifest.chunkCount !== manifest.chunks.length ||
+      !Array.isArray(manifest.chunks) || manifest.chunks.length < 1 ||
+      manifest.chunkCount !== manifest.chunks.length ||
       manifest.chunks.length > MAX_CHUNKS) {
     throw new Error("Unsupported or invalid telemetry manifest");
   }

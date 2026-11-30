@@ -37,9 +37,7 @@ void writeString(std::ostream& output, std::string_view value) {
         case '\\': output << "\\\\"; break;
         case '\b': output << "\\b"; break;
         case '\f': output << "\\f"; break;
-        case '
-': output << "\
-"; break;
+        case '\n': output << "\\n"; break;
         case '\r': output << "\\r"; break;
         case '\t': output << "\\t"; break;
         default:
@@ -54,7 +52,6 @@ void writeString(std::ostream& output, std::string_view value) {
     }
     output << '"';
 }
-
 void writeNumber(std::ostream& output, double value) {
     if (!finite(value)) {
         throw std::invalid_argument("Telemetry cannot serialize non-finite numbers");

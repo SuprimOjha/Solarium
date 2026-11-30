@@ -6,6 +6,7 @@ import {
   CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
 import { demoEvents, demoFrames } from "@/lib/demo-data";
+import { loadPublishedDataset } from "@/lib/published-dataset";
 import { formatEpoch, metresPerSecondToKmPerSecond, metresToAu } from "@/lib/telemetry";
 
 const BODY_COLORS: Record<string, string> = {
@@ -19,7 +20,11 @@ function formatNumber(value: number, digits = 2) {
 export default function ObserverPage() {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const frame = demoFrames[index];
+  const [frames, setFrames] = useState(demoFrames);
+  const [events, setEvents] = useState(demoEvents);
+  const [datasetId, setDatasetId] = useState("SOLARIUM DEMO");
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const frame = frames[index] ?? frames[0];
   const selected = frame.bodies.find((body) => body.id === "earth") ?? frame.bodies[0];
   useEffect(() => {
     if (!playing) return;
@@ -27,13 +32,13 @@ export default function ObserverPage() {
     return () => window.clearInterval(timer);
   }, [playing]);
 
-  const chartData = useMemo(() => demoFrames.map((item) => ({
+  const chartData = useMemo(() => frames.map((item) => ({
     frame: item.sequence,
     energy: (item.diagnostics.relativeEnergyDrift ?? 0) * 1e6,
     momentum: (item.diagnostics.relativeAngularMomentumDrift ?? 0) * 1e6,
-  })), []);
+  })), [frames]);
 
-  const changeFrame = (next: number) => setIndex(Math.max(0, Math.min(demoFrames.length - 1, next)));
+  const changeFrame = (next: number) => setIndex(Math.max(0, Math.min(frames.length - 1, next)));
 
   return (
     <main className="shell">
@@ -58,14 +63,14 @@ export default function ObserverPage() {
       </section>
 
       <section className="metric-grid">
-        <Metric icon={<Database size={16} />} label="DATASET" value="SOLARIUM DEMO" detail="96 recorded frames" />
+        <Metric icon={<Database size={16} />} label="DATASET" value={datasetId} detail={`${frames.length} recorded frames`} />
         <Metric icon={<CalendarClock size={16} />} label="EPOCH / TIME SCALE" value={formatEpoch(frame.epoch)} detail="Split Julian date · TDB" />
         <Metric icon={<Gauge size={16} />} label="INTEGRATOR" value={frame.diagnostics.integrator} detail={`${formatNumber(frame.diagnostics.acceptedSteps, 0)} accepted steps`} />
         <Metric icon={<RadioTower size={16} />} label="REFERENCE FRAME" value={frame.frame.orientation} detail={frame.frame.center} />
       </section>
 
       <section className="workspace">
-        <div className="section-heading"><div><div className="eyebrow">01 / SPACETIME</div><h2>Simulation timeline</h2></div><span className="muted-label">FRAME {String(index + 1).padStart(3, "0")} / {demoFrames.length}</span></div>
+        <div className="section-heading"><div><div className="eyebrow">01 / SPACETIME</div><h2>Simulation timeline</h2></div><span className="muted-label">FRAME {String(index + 1).padStart(3, "0")} / {frames.length}</span></div>
         <div className="timeline-card">
           <div className="timeline-top"><div><span className="small-label">RECORDED EPOCH</span><strong>{formatEpoch(frame.epoch)}</strong></div><span className="dataset-tag"><CircleDot size={12} /> SNAPSHOT FIXTURE</span></div>
           <input aria-label="Recorded simulation frame" className="timeline-range" type="range" min={0} max={demoFrames.length - 1} value={index} onChange={(event) => changeFrame(Number(event.target.value))} />
@@ -76,7 +81,7 @@ export default function ObserverPage() {
               <button className="play-button" aria-label={playing ? "Pause playback" : "Play recorded frames"} onClick={() => setPlaying(!playing)}>{playing ? <Pause size={16} /> : <Play size={16} />}</button>
               <button aria-label="Next frame" onClick={() => changeFrame(index + 1)}><ChevronRight size={17} /></button>
             </div>
-            <span className="timeline-bound">END · 095</span>
+            <span className="timeline-bound">END · {String(frames.length - 1).padStart(3, "0")}</span>
           </div>
           <p className="playback-note">{playing ? "Playback control is local to this recorded dataset. Use the slider or next-frame control to inspect snapshots." : "Playback is a local observer control. No simulation is running and no server is being polled."}</p>
         </div>
@@ -118,8 +123,8 @@ export default function ObserverPage() {
       </section>
 
       <section className="panel events-panel">
-        <div className="panel-head"><div><div className="eyebrow">05 / EVENT DETECTION</div><h2>Orbital event log</h2></div><span className="muted-label">{demoEvents.length} RECORDED EVENTS</span></div>
-        {demoEvents.map((event) => <div className="event-row" key={event.id}><div className="event-icon"><Activity size={16} /></div><div className="event-main"><strong>{event.type.replace("-", " ").toUpperCase()}</strong><span>{event.bodies.join(" / ").toUpperCase()} · {event.method}</span></div><div className="event-epoch">{formatEpoch(event.epoch)}</div><span className={`event-status ${event.status}`}>{event.status}</span></div>)}
+        <div className="panel-head"><div><div className="eyebrow">05 / EVENT DETECTION</div><h2>Orbital event log</h2></div><span className="muted-label">{events.length} RECORDED EVENTS</span></div>
+        {events.map((event) => <div className="event-row" key={event.id}><div className="event-icon"><Activity size={16} /></div><div className="event-main"><strong>{event.type.replace("-", " ").toUpperCase()}</strong><span>{event.bodies.join(" / ").toUpperCase()} · {event.method}</span></div><div className="event-epoch">{formatEpoch(event.epoch)}</div><span className={`event-status ${event.status}`}>{event.status}</span></div>)}
       </section>
 
       <footer><div className="footer-brand">SOLARIUM <span>OBSERVER</span></div><p>Telemetry demonstration only · The bundled dataset is illustrative, not a validated JPL ephemeris or a production simulation run.</p><div className="footer-right"><ArrowUpRight size={13} /> C++20 ENGINE · READ ONLY</div></footer>

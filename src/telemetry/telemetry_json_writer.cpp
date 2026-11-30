@@ -30,7 +30,7 @@ namespace {
 
 void writeString(std::ostream& output, std::string_view value) {
     output << '"';
-    for (const unsigned char character : value) {
+    for (const char rawCharacter : value) {\n        const auto character = static_cast<unsigned char>(rawCharacter);
         switch (character) {
         case '"': output << "\\\""; break;
         case '\\': output << "\\\\"; break;

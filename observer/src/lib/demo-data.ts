@@ -18,8 +18,8 @@ export const demoFrames: TelemetryFrame[] = Array.from({ length: 96 }, (_, index
     const phase = angle / Math.sqrt(bodyIndex);
     return {
       ...body,
-      positionM: [radius * Math.cos(phase), radius * Math.sin(phase), 0],
-      velocityMps: [-body.velocityMps[1] * Math.sin(phase), body.velocityMps[1] * Math.cos(phase), 0],
+      positionM: [radius * Math.cos(phase), radius * Math.sin(phase), 0] as [number, number, number],
+      velocityMps: [-body.velocityMps[1] * Math.sin(phase), body.velocityMps[1] * Math.cos(phase), 0] as [number, number, number],
     };
   });
 

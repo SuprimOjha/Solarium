@@ -65,7 +65,7 @@ export default function ObserverPage() {
       <header className="topbar">
         <a className="brand" href="#"><span className="brand-mark"><Orbit size={21} /></span><span>SOLARIUM<span className="brand-sub">OBSERVER</span></span></a>
         <div className="top-meta"><span className="live-dot" /> {datasetId === "SOLARIUM DEMO" ? "DEMO FIXTURE" : "PUBLISHED DATASET"} <span className="top-divider" /> SCHEMA V1</div>
-        <a className="github-link" href="https://github.com/SuprimOjha/Solarium" target="_blank" rel="noreferrer">ENGINE SOURCE ↗</a>
+        <nav className="top-actions"><a className="github-link" href="/engine">RUN ENGINE ↗</a><a className="github-link" href="https://github.com/SuprimOjha/Solarium" target="_blank" rel="noreferrer">ENGINE SOURCE ↗</a></nav>
       </header>
 
       <section className="hero">

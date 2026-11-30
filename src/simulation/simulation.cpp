@@ -18,7 +18,7 @@ Simulation::Simulation(
     : config_(config),
       clock_(),
       registry_(),
-      solver_(),
+      solver_(config.j2Models),
       integrator_(nullptr),
       accumulator_(0.0),
       currentPhysicsStep_(

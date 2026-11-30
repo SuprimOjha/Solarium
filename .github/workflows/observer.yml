@@ -29,6 +29,9 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Compile and run focused C++ additions
+        working-directory: .
+        run: bash scripts/ci/test-core-additions.sh
       - name: Check TypeScript
         run: npm run typecheck
       - name: Build static observer

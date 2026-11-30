@@ -1,0 +1,35 @@
+name: Observer dashboard
+
+on:
+  push:
+    paths:
+      - "observer/**"
+      - ".github/workflows/observer.yml"
+  pull_request:
+    paths:
+      - "observer/**"
+      - ".github/workflows/observer.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: observer
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Check TypeScript
+        run: npm run typecheck
+      - name: Build static observer
+        run: npm run build

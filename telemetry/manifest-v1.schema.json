@@ -4,7 +4,7 @@
   "title": "Solarium telemetry manifest",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schemaVersion", "datasetId", "generatedAt", "engineVersion", "source", "timeScale", "frame", "units", "frameCount", "bodyCount", "chunkSize", "chunks"],
+  "required": ["schemaVersion", "datasetId", "generatedAt", "engineVersion", "source", "timeScale", "frame", "units", "frameCount", "bodyCount", "chunkCount", "chunks"],
   "properties": {
     "schemaVersion": { "const": 1 },
     "datasetId": { "type": "string", "minLength": 1, "maxLength": 128 },

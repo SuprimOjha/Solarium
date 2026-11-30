@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import type { ReactNode } from "react";
 import { Activity, CalendarClock, ChevronLeft, ChevronRight, CircleDot, Database, Gauge, Orbit, Pause, Play, RadioTower, ShieldCheck, Telescope } from "lucide-react";
 import {
   CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
@@ -142,6 +143,6 @@ export default function ObserverPage() {
   );
 }
 
-function Metric({ icon, label, value, detail }: { icon: React.ReactNode; label: string; value: string; detail: string }) {
+function Metric({ icon, label, value, detail }: { icon: ReactNode; label: string; value: string; detail: string }) {
   return <div className="metric-card"><div className="metric-label">{icon}{label}</div><strong>{value}</strong><span>{detail}</span></div>;
 }

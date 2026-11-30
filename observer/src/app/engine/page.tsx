@@ -21,7 +21,6 @@ export default function EnginePage() {
   const [speed,setSpeed]=useState(1);
   const [revision,setRevision]=useState(0);
   const [error,setError]=useState<string|null>(null);
-  const engine=engineRef.current;
 
   const reset=useCallback(()=>{
     engineRef.current=new NumericalEngine(createSolarSystemPreset());
@@ -41,7 +40,7 @@ export default function EnginePage() {
   };
 
   useEffect(()=>{
-    let raf=0,last=0,uiLast=0;
+    let raf=0,last=0,uiLast=0,simulationAccumulator=0;
     const draw=()=>{
       const canvas=canvasRef.current,sim=engineRef.current;
       if(!canvas||!sim){raf=requestAnimationFrame(draw);return;}
@@ -75,10 +74,13 @@ export default function EnginePage() {
       }
       const now=performance.now(),delta=last?Math.min((now-last)/1000,0.05):0;last=now;
       if(playingRef.current&&delta>0){
-        const steps=Math.max(1,Math.min(20,Math.round(delta*speed*6)));
+        simulationAccumulator+=delta*speed*6;
         try{
-          for(let i=0;i<steps;i++){
+          let steps=0;
+          while(simulationAccumulator>=1 && steps<20){
             const result=sim.step(STEP_SECONDS,integrator);
+            simulationAccumulator-=1;
+            steps++;
             if(!result.accepted&&integrator==="Dormand-Prince RK45")break;
           }
           if(now-uiLast>120){setRevision(x=>x+1);uiLast=now;}

@@ -59,6 +59,7 @@ export default function ObserverPage() {
 
   return (
     <main className="shell">
+      {loadError && <div className="load-warning" role="status">Published telemetry unavailable: {loadError}. Showing the bundled demonstration fixture.</div>}
       <header className="topbar">
         <a className="brand" href="#"><span className="brand-mark"><Orbit size={21} /></span><span>SOLARIUM<span className="brand-sub">OBSERVER</span></span></a>
         <div className="top-meta"><span className="live-dot" /> RECORDED DATASET <span className="top-divider" /> SCHEMA V1</div>
@@ -90,7 +91,7 @@ export default function ObserverPage() {
         <div className="section-heading"><div><div className="eyebrow">01 / SPACETIME</div><h2>Simulation timeline</h2></div><span className="muted-label">FRAME {String(index + 1).padStart(3, "0")} / {frames.length}</span></div>
         <div className="timeline-card">
           <div className="timeline-top"><div><span className="small-label">RECORDED EPOCH</span><strong>{formatEpoch(frame.epoch)}</strong></div><span className="dataset-tag"><CircleDot size={12} /> SNAPSHOT FIXTURE</span></div>
-          <input aria-label="Recorded simulation frame" className="timeline-range" type="range" min={0} max={demoFrames.length - 1} value={index} onChange={(event) => changeFrame(Number(event.target.value))} />
+          <input aria-label="Recorded simulation frame" className="timeline-range" type="range" min={0} max={frames.length - 1} value={index} onChange={(event) => changeFrame(Number(event.target.value))} />
           <div className="timeline-controls">
             <span className="timeline-bound">START · 000</span>
             <div className="play-controls">

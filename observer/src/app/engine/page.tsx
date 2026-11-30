@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Activity, Gauge, Orbit, Pause, Play, RotateCcw, SkipForward } from "lucide-react";
+import { Activity, Orbit, Pause, Play, RotateCcw, SkipForward } from "lucide-react";
 import { NumericalEngine, createSolarSystemPreset, AU, type IntegratorName } from "@/lib/engine/numerical-engine";
 
 const STEP_SECONDS=1800;
@@ -51,7 +51,6 @@ export default function EnginePage() {
       }
       const ctx=canvas.getContext("2d");
       if(ctx){
-        const w=canvas.width,h=canvas.height,cx=w/2,cy=h/2;
         ctx.setTransform(dpr,0,0,dpr,0,0);
         const width=rect.width,height=rect.height,centerX=width/2,centerY=height/2;
         ctx.clearRect(0,0,width,height);
@@ -91,6 +90,7 @@ export default function EnginePage() {
     return()=>cancelAnimationFrame(raf);
   },[integrator,speed]);
 
+  void revision;
   const current=engineRef.current;
   const diag=current?.state;
   return <main className="engine-shell">

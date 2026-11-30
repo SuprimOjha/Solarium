@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { Activity, CalendarClock, ChevronLeft, ChevronRight, CircleDot, Database, Gauge, Orbit, Pause, Play, RadioTower, ShieldCheck, Telescope } from "lucide-react";
+import { Activity, ArrowUpRight, CalendarClock, ChevronLeft, ChevronRight, CircleDot, Database, Gauge, Orbit, Pause, Play, RadioTower, ShieldCheck, Telescope } from "lucide-react";
 import {
   CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";

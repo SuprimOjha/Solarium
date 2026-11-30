@@ -10,6 +10,7 @@ interface TelemetryManifest {
   schemaVersion: 1;
   datasetId: string;
   frameCount: number;
+  chunkCount: number;
   chunks: TelemetryChunk[];
   eventsUrl?: string;
 }

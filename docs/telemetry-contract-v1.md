@@ -29,7 +29,7 @@ NDJSON is used for append-friendly offline generation and streaming parsing. A p
 
 ## Manifest
 
-The manifest contains `schemaVersion`, `datasetId`, `generatedAt`, `engineVersion`, `source`, `timeScale`, `frame`, `units`, `frameCount`, `bodyCount`, `chunkSize`, and immutable chunk URLs with byte sizes and SHA-256 checksums. Clients reject unsupported major schema versions and verify chunk identity before rendering.
+The manifest contains `schemaVersion`, `datasetId`, `generatedAt`, `engineVersion`, `source`, `timeScale`, `frame`, `units`, `frameCount`, `bodyCount`, `chunkCount`, and immutable chunk URLs with byte sizes and SHA-256 checksums. Clients reject unsupported major schema versions and verify chunk identity before rendering.
 
 ## Frame record
 

@@ -82,15 +82,24 @@ export function parseTelemetryFrame(value: unknown): TelemetryFrame {
   }
 
   if (!Array.isArray(frame.bodies) || frame.bodies.length > 10000) throw new Error("Invalid body collection");
+  const bodyIds = new Set<string>();
   const bodies = frame.bodies.map((item): TelemetryBody => {
     if (!item || typeof item !== "object") throw new Error("Invalid body record");
     const body = item as Record<string, unknown>;
-    if (typeof body.id !== "string" || !body.id || !vector3(body.positionM) || !vector3(body.velocityMps)) {
-      throw new Error("Invalid body identity or state vector");
+    if (typeof body.id !== "string" || !body.id || bodyIds.has(body.id) || !vector3(body.positionM) || !vector3(body.velocityMps)) {
+      throw new Error("Invalid or duplicate body identity or state vector");
     }
+    bodyIds.add(body.id);
     if (!(body.massKg === null || (finite(body.massKg) && body.massKg >= 0)) ||
         !(body.radiusM === null || (finite(body.radiusM) && body.radiusM >= 0))) {
       throw new Error("Invalid body physical properties");
+    }
+    if (body.orbitalElements !== undefined && body.orbitalElements !== null) {
+      if (typeof body.orbitalElements !== "object") throw new Error("Invalid orbital elements");
+      const elements = body.orbitalElements as Record<string, unknown>;
+      for (const key of ["semiMajorAxisM", "eccentricity", "inclinationRad", "longitudeAscendingNodeRad", "argumentPeriapsisRad", "trueAnomalyRad"]) {
+        if (elements[key] !== undefined && !finite(elements[key])) throw new Error("Non-finite orbital element");
+      }
     }
     return body as unknown as TelemetryBody;
   });
@@ -101,7 +110,7 @@ export function parseTelemetryFrame(value: unknown): TelemetryFrame {
       !(diagnostics.relativeEnergyDrift === null || finite(diagnostics.relativeEnergyDrift)) ||
       !(diagnostics.relativeAngularMomentumDrift === null || finite(diagnostics.relativeAngularMomentumDrift)) ||
       typeof diagnostics.integrator !== "string" ||
-      !Number.isSafeInteger(diagnostics.acceptedSteps) || !Number.isSafeInteger(diagnostics.rejectedSteps)) {
+      !Number.isSafeInteger(diagnostics.acceptedSteps) || (diagnostics.acceptedSteps as number) < 0 ||\n      !Number.isSafeInteger(diagnostics.rejectedSteps) || (diagnostics.rejectedSteps as number) < 0) {
     throw new Error("Invalid numerical diagnostics");
   }
 

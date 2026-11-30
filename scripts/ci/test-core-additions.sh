@@ -31,4 +31,6 @@ cxx="${CXX:-g++}"
   -o "$build_dir/telemetry_writer_tests"
 "$build_dir/telemetry_writer_tests"
 
+"$cxx" "${common_flags[@]}" -c src/simulation/simulation.cpp -o "$build_dir/simulation.o"
+
 printf '%s\n' "Focused C++ telemetry and J2 tests passed."

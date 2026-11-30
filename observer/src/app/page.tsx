@@ -64,7 +64,7 @@ export default function ObserverPage() {
       {loadError && <div className="load-warning" role="status">Published telemetry unavailable: {loadError}. Showing the bundled demonstration fixture.</div>}
       <header className="topbar">
         <a className="brand" href="#"><span className="brand-mark"><Orbit size={21} /></span><span>SOLARIUM<span className="brand-sub">OBSERVER</span></span></a>
-        <div className="top-meta"><span className="live-dot" /> RECORDED DATASET <span className="top-divider" /> SCHEMA V1</div>
+        <div className="top-meta"><span className="live-dot" /> {datasetId === "SOLARIUM DEMO" ? "DEMO FIXTURE" : "PUBLISHED DATASET"} <span className="top-divider" /> SCHEMA V1</div>
         <a className="github-link" href="https://github.com/SuprimOjha/Solarium" target="_blank" rel="noreferrer">ENGINE SOURCE ↗</a>
       </header>
 
@@ -77,7 +77,7 @@ export default function ObserverPage() {
         <div className="hero-status">
           <div className="status-orbit"><div className="status-core" /><span className="status-planet" /></div>
           <div className="status-caption">SIMULATION STATUS</div>
-          <div className="status-value">ARCHIVED RUN</div>
+          <div className="status-value">{datasetId === "SOLARIUM DEMO" ? "ILLUSTRATIVE FIXTURE" : "ARCHIVED RUN"}</div>
           <div className="status-detail"><ShieldCheck size={13} /> Immutable telemetry · observer mode</div>
         </div>
       </section>
@@ -92,7 +92,7 @@ export default function ObserverPage() {
       <section className="workspace">
         <div className="section-heading"><div><div className="eyebrow">01 / SPACETIME</div><h2>Simulation timeline</h2></div><span className="muted-label">FRAME {String(index + 1).padStart(3, "0")} / {frames.length}</span></div>
         <div className="timeline-card">
-          <div className="timeline-top"><div><span className="small-label">RECORDED EPOCH</span><strong>{formatEpoch(frame.epoch)}</strong></div><span className="dataset-tag"><CircleDot size={12} /> SNAPSHOT FIXTURE</span></div>
+          <div className="timeline-top"><div><span className="small-label">RECORDED EPOCH</span><strong>{formatEpoch(frame.epoch)}</strong></div><span className="dataset-tag"><CircleDot size={12} /> {datasetId === "SOLARIUM DEMO" ? "ILLUSTRATIVE FRAME" : "PUBLISHED FRAME"}</span></div>
           <input aria-label="Recorded simulation frame" className="timeline-range" type="range" min={0} max={frames.length - 1} value={index} onChange={(event) => changeFrame(Number(event.target.value))} />
           <div className="timeline-controls">
             <span className="timeline-bound">START · 000</span>

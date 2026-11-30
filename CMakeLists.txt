@@ -202,6 +202,10 @@ add_executable(j2_perturbation_tests tests/physics/j2_perturbation_tests.cpp)
 target_link_libraries(j2_perturbation_tests PRIVATE solarium_core)
 add_test(NAME J2PerturbationTests COMMAND j2_perturbation_tests)
 
+add_executable(n_body_j2_tests tests/physics/n_body_j2_tests.cpp)
+target_link_libraries(n_body_j2_tests PRIVATE solarium_core)
+add_test(NAME NBodyJ2Tests COMMAND n_body_j2_tests)
+
 # ----------------------------------------
 # Gravity Tests
 # ----------------------------------------

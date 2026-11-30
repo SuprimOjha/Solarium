@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Activity, ArrowDownRight, ArrowUpRight, CalendarClock, ChevronLeft, ChevronRight, CircleDot, Database, Gauge, Orbit, Pause, Play, RadioTower, ShieldCheck, Telescope } from "lucide-react";
+import { Activity, CalendarClock, ChevronLeft, ChevronRight, CircleDot, Database, Gauge, Orbit, Pause, Play, RadioTower, ShieldCheck, Telescope } from "lucide-react";
 import {
   CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
@@ -27,10 +27,27 @@ export default function ObserverPage() {
   const frame = frames[index] ?? frames[0];
   const selected = frame.bodies.find((body) => body.id === "earth") ?? frame.bodies[0];
   useEffect(() => {
+    const manifestUrl = process.env.NEXT_PUBLIC_TELEMETRY_MANIFEST_URL;
+    if (!manifestUrl) return;
+    let cancelled = false;
+    loadPublishedDataset(manifestUrl).then((dataset) => {
+      if (cancelled) return;
+      setFrames(dataset.frames);
+      setEvents(dataset.events);
+      setDatasetId(dataset.datasetId);
+      setIndex(0);
+      setLoadError(null);
+    }).catch((error: unknown) => {
+      if (!cancelled) setLoadError(error instanceof Error ? error.message : "Unable to load published telemetry");
+    });
+    return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
     if (!playing) return;
-    const timer = window.setInterval(() => setIndex((current) => current >= demoFrames.length - 1 ? 0 : current + 1), 500);
+    const timer = window.setInterval(() => setIndex((current) => current >= frames.length - 1 ? 0 : current + 1), 500);
     return () => window.clearInterval(timer);
-  }, [playing]);
+  }, [playing, frames.length]);
 
   const chartData = useMemo(() => frames.map((item) => ({
     frame: item.sequence,

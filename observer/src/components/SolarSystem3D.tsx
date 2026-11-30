@@ -27,7 +27,7 @@ function visualRadius(body: TelemetryBody): number {
 export default function SolarSystem3D({ bodies }: { bodies: TelemetryBody[] }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const meshesRef = useRef<Map<string, THREE.Mesh>>(new Map());
-  const sunPositionRef = useRef(new THREE.Vector3());
+  const bodySignature = bodies.map((body) => body.id).sort().join("|");
 
   useEffect(() => {
     const host = hostRef.current;
@@ -141,12 +141,11 @@ export default function SolarSystem3D({ bodies }: { bodies: TelemetryBody[] }) {
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, []);
+  }, [bodySignature]);
 
   useEffect(() => {
     const sun = bodies.find((body) => body.id.toLowerCase() === "sun");
     const origin = sun?.positionM ?? [0, 0, 0];
-    sunPositionRef.current.set(origin[0], origin[1], origin[2]);
 
     for (const body of bodies) {
       const mesh = meshesRef.current.get(body.id);

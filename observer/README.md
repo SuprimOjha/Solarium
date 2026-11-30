@@ -11,13 +11,26 @@ npm install
 npm run dev
 ```
 
-Production static export:
+Production build:
 
 ```bash
 npm run build
 ```
 
-The exported site is written to `out/`. In Vercel, import the repository and set the project root directory to `observer`. Use the standard Next.js build command; Next's static export configuration emits the static site.
+The dashboard's route is prerendered by Next.js during the production build. Keep the normal Next.js build output in `.next/`; do not configure a separate Vercel output directory.
+
+## Vercel deployment
+
+Import the repository and configure the Vercel project as follows:
+
+- Framework Preset: **Next.js**
+- Root Directory: **`observer`**
+- Build Command: **`npm run build`**
+- Install Command: **`npm install`**
+- Output Directory: **leave the override disabled / use the Next.js default**
+- Production Branch: **`main`**
+
+Do not set the Output Directory to `out` or `.next` manually. Vercel's Next.js integration reads the build output and deployment metadata from the default `.next` directory.
 
 ## Published telemetry
 
@@ -35,7 +48,7 @@ A manifest follows the contract in `../docs/telemetry-contract-v1.md`. Every fra
 
 ## Vercel Hobby design
 
-- Static assets are CDN delivered.
+- The dashboard route is prerendered at build time; static assets are CDN delivered.
 - The browser fetches a manifest once when the page loads.
 - Immutable chunks are fetched only for that dataset load and are cacheable.
 - Timeline playback advances through already-loaded frames locally.

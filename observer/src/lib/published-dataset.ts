@@ -44,7 +44,11 @@ export async function loadPublishedDataset(manifestUrl: string): Promise<{
 }> {
   const response = await fetch(manifestUrl, { cache: "no-cache" });
   if (!response.ok) throw new Error(`Telemetry manifest request failed: ${response.status}`);
-  const manifestLength = Number(response.headers.get("content-length") ?? 0);\n  if (manifestLength > 256 * 1024) throw new Error("Telemetry manifest exceeds size limit");\n  const manifestText = await response.text();\n  if (manifestText.length > 256 * 1024) throw new Error("Telemetry manifest exceeds size limit");\n  const manifest = JSON.parse(manifestText) as TelemetryManifest;
+  const manifestLength = Number(response.headers.get("content-length") ?? 0);
+  if (manifestLength > 256 * 1024) throw new Error("Telemetry manifest exceeds size limit");
+  const manifestText = await response.text();
+  if (manifestText.length > 256 * 1024) throw new Error("Telemetry manifest exceeds size limit");
+  const manifest = JSON.parse(manifestText) as TelemetryManifest;
   if (manifest.schemaVersion !== 1 || typeof manifest.datasetId !== "string" ||
       !Number.isSafeInteger(manifest.frameCount) || manifest.frameCount < 1 ||
       !Array.isArray(manifest.chunks) || manifest.chunks.length < 1 ||

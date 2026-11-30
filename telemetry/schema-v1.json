@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://solarium.example/schemas/telemetry-v1.json",
+  "title": "Solarium telemetry frame",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "datasetId", "sequence", "epoch", "simulationSeconds", "frame", "bodies", "diagnostics"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "datasetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "sequence": { "type": "integer", "minimum": 0 },
+    "epoch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["day", "fraction", "scale"],
+      "properties": {
+        "day": { "type": "integer" },
+        "fraction": { "type": "number", "minimum": 0, "exclusiveMaximum": 1 },
+        "scale": { "enum": ["UTC", "TAI", "TT", "TDB"] }
+      }
+    },
+    "simulationSeconds": { "type": "number" },
+    "frame": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["center", "orientation", "kind"],
+      "properties": {
+        "center": { "type": "string", "minLength": 1 },
+        "orientation": { "type": "string", "minLength": 1 },
+        "kind": { "enum": ["inertial", "body-fixed"] }
+      }
+    },
+    "bodies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "positionM", "velocityMps", "massKg", "radiusM"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "positionM": { "$ref": "#/$defs/vector3" },
+          "velocityMps": { "$ref": "#/$defs/vector3" },
+          "massKg": { "type": ["number", "null"], "minimum": 0 },
+          "radiusM": { "type": ["number", "null"], "minimum": 0 },
+          "orbitalElements": { "type": ["object", "null"] }
+        }
+      }
+    },
+    "diagnostics": {
+      "type": "object",
+      "required": ["totalEnergyJ", "angularMomentumKgM2ps", "relativeEnergyDrift", "relativeAngularMomentumDrift", "integrator"],
+      "properties": {
+        "totalEnergyJ": { "type": ["number", "null"] },
+        "angularMomentumKgM2ps": { "$ref": "#/$defs/vector3OrNull" },
+        "relativeEnergyDrift": { "type": ["number", "null"] },
+        "relativeAngularMomentumDrift": { "type": ["number", "null"] },
+        "integrator": { "type": "string" },
+        "acceptedSteps": { "type": "integer", "minimum": 0 },
+        "rejectedSteps": { "type": "integer", "minimum": 0 }
+      }
+    }
+  },
+  "$defs": {
+    "vector3": {
+      "type": "array",
+      "prefixItems": [{ "type": "number" }, { "type": "number" }, { "type": "number" }],
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "vector3OrNull": {
+      "oneOf": [{ "$ref": "#/$defs/vector3" }, { "type": "null" }]
+    }
+  }
+}

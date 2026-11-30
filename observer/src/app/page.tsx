@@ -83,7 +83,7 @@ export default function ObserverPage() {
 
       <section className="metric-grid">
         <Metric icon={<Database size={16} />} label="DATASET" value={datasetId} detail={`${frames.length} recorded frames`} />
-        <Metric icon={<CalendarClock size={16} />} label="EPOCH / TIME SCALE" value={formatEpoch(frame.epoch)} detail="Split Julian date · TDB" />
+        <Metric icon={<CalendarClock size={16} />} label="EPOCH / TIME SCALE" value={formatEpoch(frame.epoch)} detail={`Split Julian date · ${frame.epoch.scale}`} />
         <Metric icon={<Gauge size={16} />} label="INTEGRATOR" value={frame.diagnostics.integrator} detail={`${formatNumber(frame.diagnostics.acceptedSteps, 0)} accepted steps`} />
         <Metric icon={<RadioTower size={16} />} label="REFERENCE FRAME" value={frame.frame.orientation} detail={frame.frame.center} />
       </section>

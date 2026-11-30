@@ -75,3 +75,8 @@ data/downloaded/
 # Personal/local configuration
 # ================================
 *.local
+# Next.js observer build output
+observer/node_modules/
+observer/.next/
+observer/out/
+observer/tsconfig.tsbuildinfo

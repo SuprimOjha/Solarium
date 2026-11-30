@@ -7,6 +7,7 @@ import {
 } from "recharts";
 import { demoEvents, demoFrames } from "@/lib/demo-data";
 import { loadPublishedDataset } from "@/lib/published-dataset";
+import SolarSystem3D from "@/components/SolarSystem3D";
 import { formatEpoch, metresPerSecondToKmPerSecond, metresToAu } from "@/lib/telemetry";
 
 const BODY_COLORS: Record<string, string> = {
@@ -108,16 +109,7 @@ export default function ObserverPage() {
       <section className="visual-grid">
         <div className="panel system-panel">
           <div className="panel-head"><div><div className="eyebrow">02 / CELESTIAL MAP</div><h2>System overview</h2></div><span className="muted-label">SCHEMATIC · NOT TO SCALE</span></div>
-          <div className="system-visual">
-            <div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="orbit orbit-three" />
-            <div className="sun" />
-            {frame.bodies.filter((body) => body.id !== "sun").map((body) => {
-              const x = 50 + Math.cos(Math.atan2(body.positionM[1], body.positionM[0])) * (body.id === "earth" ? 20 : body.id === "mars" ? 32 : 43);
-              const y = 50 + Math.sin(Math.atan2(body.positionM[1], body.positionM[0])) * (body.id === "earth" ? 20 : body.id === "mars" ? 32 : 43);
-              return <div key={body.id} className="planet-wrap" style={{ left: `${x}%`, top: `${y}%` }}><span className={`planet ${body.id}`} /><span className="planet-label">{body.id.toUpperCase()}</span></div>;
-            })}
-            <div className="visual-axis">ICRF · XY PROJECTION</div>
-          </div>
+          <SolarSystem3D bodies={frame.bodies} />
           <div className="legend">{frame.bodies.map((body) => <span key={body.id}><i style={{ background: BODY_COLORS[body.id] ?? "#aaa" }} />{body.id}</span>)}</div>
         </div>
 

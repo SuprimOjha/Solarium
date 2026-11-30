@@ -173,6 +173,11 @@ std::string JsonWriter::write(const FrameSnapshot& snapshot) {
     std::sort(orderedBodies.begin(), orderedBodies.end(), [](const BodyState* left, const BodyState* right) {
         return left->id < right->id;
     });
+    for (std::size_t index = 1; index < orderedBodies.size(); ++index) {
+        if (orderedBodies[index - 1U]->id == orderedBodies[index]->id) {
+            throw std::invalid_argument("Telemetry body identifiers must be unique");
+        }
+    }
 
     for (std::size_t index = 0; index < orderedBodies.size(); ++index) {
         if (index != 0U) output << ',';

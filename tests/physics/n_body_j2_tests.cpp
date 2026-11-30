@@ -30,5 +30,10 @@ int main() {
     assert(perturbedAcceleration.x < pointMassAcceleration.x);
     assert(std::abs(perturbedAcceleration.y) < 1.0e-18);
     assert(std::abs(perturbedAcceleration.z) < 1.0e-18);
+
+    const Vec3 totalMomentumRate =
+        perturbedBodies[0].acceleration() * perturbedBodies[0].mass() +
+        perturbedBodies[1].acceleration() * perturbedBodies[1].mass();
+    assert(totalMomentumRate.magnitude() < 1.0e-8);
     return 0;
 }

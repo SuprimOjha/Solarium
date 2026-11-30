@@ -101,3 +101,6 @@ footer{border-top:1px solid var(--line);padding:22px 0 30px;display:flex;align-i
 .engine-footer{border-top:1px solid #202c37;margin-top:30px;padding-top:18px;color:#71808d;font:9px ui-monospace,monospace;letter-spacing:1px}
 @media(max-width:900px){.engine-shell{padding:0 24px 30px}.engine-layout{grid-template-columns:1fr}.engine-canvas{height:380px}}
 @media(max-width:560px){.engine-shell{padding:0 15px 25px}.engine-intro{align-items:flex-start;flex-direction:column;padding:38px 0 25px}.engine-state{padding-bottom:3px}.engine-stats{grid-template-columns:repeat(2,1fr);gap:8px}.engine-stats>div{padding:12px}.engine-stats strong{font-size:13px}.engine-shell .panel{padding:14px}.engine-canvas{height:310px}.engine-control-row{align-items:flex-start}.engine-panel-head>span{display:none}}
+
+.top-actions{display:flex;align-items:center;gap:18px}
+@media(max-width:560px){.top-actions{gap:10px}.top-actions .github-link{font-size:8px}}
